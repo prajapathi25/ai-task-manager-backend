@@ -34,7 +34,7 @@ const allowedOrigins = [
   "http://localhost:5173"
 ];
 
-// Add additional origins through Render environment variable
+// Add additional frontend origins from Render environment variables.
 if (process.env.CLIENT_URL) {
   process.env.CLIENT_URL.split(",").forEach((origin) => {
     const trimmedOrigin = origin.trim();
@@ -47,7 +47,6 @@ if (process.env.CLIENT_URL) {
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow server-to-server and same-origin requests
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
@@ -57,25 +56,15 @@ const corsOptions = {
     return callback(new Error("Origin not allowed by CORS"));
   },
 
-  methods: [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "OPTIONS"
-  ],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization"
-  ],
+  allowedHeaders: ["Content-Type", "Authorization"],
 
   credentials: true,
   optionsSuccessStatus: 204
 };
 
-// Apply CORS before routes and other request handlers
+// CORS must run before API routes.
 app.use(cors(corsOptions));
 
 // ========================================
@@ -131,9 +120,16 @@ app.use("/api", apiLimiter);
 // API ROUTES
 // ========================================
 
+// Authentication
 app.use("/api/auth", authLimiter, authRoutes);
+
+// Tasks
 app.use("/api/tasks", taskRoutes);
+
+// Dashboard
 app.use("/api/dashboard", dashboardRoutes);
+
+// AI
 app.use("/api/ai", aiRoutes);
 
 // ========================================
@@ -143,7 +139,7 @@ app.use("/api/ai", aiRoutes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "API route not found"
+    message: `API route not found: ${req.method} ${req.originalUrl}`
   });
 });
 
@@ -160,7 +156,7 @@ app.use(errorHandler);
 const startServer = async () => {
   try {
     if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing");
+      throw new Error("JWT_SECRET is missing from environment variables");
     }
 
     await connectDB();
@@ -170,6 +166,8 @@ const startServer = async () => {
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log("Allowed CORS origins:", allowedOrigins);
+      console.log("Authentication endpoint: /api/auth/login");
+      console.log("Registration endpoint: /api/auth/register");
     });
 
   } catch (error) {
