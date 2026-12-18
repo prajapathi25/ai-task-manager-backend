@@ -17,38 +17,77 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-// Security headers
+// ========================================
+// SECURITY HEADERS
+// ========================================
+
 app.use(helmet());
 
-// CORS configuration
-const allowedOrigins = (
-  process.env.CLIENT_URL || "http://localhost:5173"
-)
-  .split(",")
-  .map((origin) => origin.trim());
+// ========================================
+// CORS CONFIGURATION
+// ========================================
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests without an Origin header (e.g. server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const allowedOrigins = [
+  "https://ai-task-manager-frontend-alpha.vercel.app",
+  "https://ai-task-manager-frontend-git-main-prajapathi.vercel.app",
+  "https://ai-task-manager-frontend-5avltu93w-prajapathi.vercel.app",
+  "http://localhost:5173"
+];
 
-      const error = new Error("Origin not allowed by CORS");
-      error.status = 403;
+// Add additional origins through Render environment variable
+if (process.env.CLIENT_URL) {
+  process.env.CLIENT_URL.split(",").forEach((origin) => {
+    const trimmedOrigin = origin.trim();
 
-      return callback(error);
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-  })
-);
+    if (trimmedOrigin && !allowedOrigins.includes(trimmedOrigin)) {
+      allowedOrigins.push(trimmedOrigin);
+    }
+  });
+}
 
-// Request body parsing
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow server-to-server and same-origin requests
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.error("CORS blocked origin:", origin);
+
+    return callback(new Error("Origin not allowed by CORS"));
+  },
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ],
+
+  credentials: true,
+  optionsSuccessStatus: 204
+};
+
+// Apply CORS before routes and other request handlers
+app.use(cors(corsOptions));
+
+// ========================================
+// REQUEST BODY PARSING
+// ========================================
+
 app.use(express.json({ limit: "10kb" }));
 
-// General API rate limiter
+// ========================================
+// RATE LIMITING
+// ========================================
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
@@ -60,7 +99,6 @@ const apiLimiter = rateLimit({
   }
 });
 
-// Stricter authentication rate limiter
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -72,24 +110,36 @@ const authLimiter = rateLimit({
   }
 });
 
-// Health check
+// ========================================
+// HEALTH CHECK
+// ========================================
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "SyncSaaS AI Task Manager API is running!"
+    message: "SyncSaS AI Task Manager API is running!"
   });
 });
 
-// Apply general API rate limiting
+// ========================================
+// API RATE LIMITING
+// ========================================
+
 app.use("/api", apiLimiter);
 
-// API routes
+// ========================================
+// API ROUTES
+// ========================================
+
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
 
-// Handle unknown routes
+// ========================================
+// 404 HANDLER
+// ========================================
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -97,14 +147,20 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler (must be last)
+// ========================================
+// GLOBAL ERROR HANDLER
+// ========================================
+
 app.use(errorHandler);
 
-// Start server
+// ========================================
+// START SERVER
+// ========================================
+
 const startServer = async () => {
   try {
     if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing from .env");
+      throw new Error("JWT_SECRET is missing");
     }
 
     await connectDB();
@@ -113,7 +169,9 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
+      console.log("Allowed CORS origins:", allowedOrigins);
     });
+
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
