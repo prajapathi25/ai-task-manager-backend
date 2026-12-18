@@ -1,59 +1,77 @@
-# 🎨 SyncSaS AI Task Manager – Frontend
+# ⚙️ SyncSaS AI Task Manager – Backend
 
-The frontend of **SyncSaS AI Task Manager** is a modern, responsive user interface that allows users to manage their daily tasks efficiently.
+The backend of **SyncSaS AI Task Manager** handles authentication, API requests, database operations, task management, and application security.
+
+Built using Node.js, Express.js, and MongoDB, it provides a secure REST API for the frontend application.
 
 ## ✨ Features
 
-- User Registration
-- User Login
-- JWT Authentication
-- Secure API Communication
-- Task Management Dashboard
-- Create, View, Update, and Delete Tasks
-- Responsive UI
-- AI-Powered Task Features (Planned)
+- 🔐 User Registration and Login
+- 🛡️ JWT-Based Authentication
+- 🔒 Password Hashing using bcrypt
+- 👤 User Authentication and Authorization
+- 📋 RESTful API Architecture
+- ✅ Request Validation using Express Validator
+- 🚦 Rate Limiting for Authentication Routes
+- ❌ Centralized Error Handling
+- 🗄️ MongoDB Database Integration
+- 🤖 AI-Powered Task Features (Planned)
 
 ## 🛠️ Technologies Used
 
-- React.js
-- JavaScript
-- Axios
-- CSS
-- Vite
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript Runtime |
+| Express.js | Backend Framework |
+| MongoDB | Database |
+| Mongoose | Database Modeling |
+| JWT | Authentication |
+| bcrypt | Password Hashing |
+| Express Validator | Input Validation |
+| CORS | Cross-Origin Resource Sharing |
+| dotenv | Environment Variables |
+| express-rate-limit | API Rate Limiting |
 
-## 📁 Folder Structure
+## 📁 Project Structure
 
 ```text
-frontend/
+backend/
 │
-├── public/
+├── config/
+│   └── db.js
 │
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── pages/
-│   ├── services/
-│   ├── context/
-│   ├── hooks/
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
+├── controllers/
+│   ├── authController.js
+│   └── taskController.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   └── errorMiddleware.js
+│
+├── models/
+│   ├── User.js
+│   └── Task.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   └── taskRoutes.js
+│
+├── utils/
 │
 ├── .env
 ├── .gitignore
-├── index.html
 ├── package.json
-└── README.md
+└── server.js
 ```
 
-*Adjust the structure above to match the actual project files.*
+*Adjust this structure according to your actual backend files.*
 
-## ⚙️ Installation
+## ⚙️ Installation and Setup
 
-### 1. Navigate to Frontend
+### 1. Navigate to Backend
 
 ```bash
-cd frontend
+cd backend
 ```
 
 ### 2. Install Dependencies
@@ -64,75 +82,128 @@ npm install
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file in the frontend root directory.
+Create a `.env` file in the backend root directory.
 
 ```env
-VITE_API_URL=http://localhost:5000
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_strong_secret_key
+NODE_ENV=development
 ```
 
-### 4. Start Development Server
+**Important:** Never upload your `.env` file or expose your JWT secret or database credentials on GitHub.
+
+### 4. Start the Backend Server
+
+Development mode:
 
 ```bash
 npm run dev
 ```
 
-The frontend will normally run at:
+Production mode:
+
+```bash
+npm start
+```
+
+The backend will normally run at:
 
 ```text
-http://localhost:5173
+http://localhost:5000
 ```
 
-## 🔗 Backend API Integration
+## 🔗 API Endpoints
 
-The frontend communicates with the backend using Axios.
+### Authentication Routes
 
-### API Base URL
+Base URL:
 
-```javascript
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-});
-
-export default API;
+```text
+/api/auth
 ```
 
-### Authentication Endpoints
-
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register |
-| POST | `/api/auth/login` | Login |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Login an existing user |
 
-**Important:** The correct login endpoint is `/api/auth/login`. Avoid accidentally using `/auth/login` or duplicating `/api`.
+### Registration Request
 
-## 🔐 Authentication Flow
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
 
-1. User enters login credentials.
-2. Frontend sends credentials to the backend.
-3. Backend validates credentials.
-4. Backend returns a JWT token.
-5. Frontend stores the token according to the authentication implementation.
-6. Token is included in protected API requests.
+### Login Request
 
-## 🚀 Available Scripts
+```json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Build production application |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint (if configured) |
+### Task Routes
 
-## 🌱 Future Enhancements
+The following are intended endpoints; update them to match the actual implementation.
 
-- AI-powered task suggestions
-- Smart task prioritization
-- Productivity analytics
-- Notifications and reminders
-- Dark mode
-- Improved dashboard UI
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/tasks` | Get all user tasks |
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks/:id` | Get a specific task |
+| PUT | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+
+## 🔐 Authentication and Security
+
+The backend uses JSON Web Tokens (JWT) to protect private API routes.
+
+Authentication process:
+
+1. User registers an account.
+2. Password is hashed before database storage.
+3. User logs in with valid credentials.
+4. Backend generates a JWT.
+5. Client receives the authentication token.
+6. Protected routes verify the token before processing requests.
+
+## 🧪 Testing
+
+Test API endpoints using:
+
+- Postman
+- Thunder Client
+- Browser Developer Tools
+
+Verify the following:
+
+- User registration
+- User login
+- Invalid login credentials
+- JWT token generation
+- Protected route access
+- Input validation
+- Error responses
+- Authentication rate limiting
+
+## 🚀 Development Roadmap
+
+- [x] Express server setup
+- [x] Authentication route configuration
+- [ ] Complete registration and login testing
+- [ ] Verify JWT authentication middleware
+- [ ] Complete task CRUD APIs
+- [ ] Task ownership authorization
+- [ ] Comprehensive API testing
+- [ ] AI-powered task management
+- [ ] Production deployment
+
+Update the checklist as features are implemented and verified.
 
 ## 👨‍💻 Author
 
@@ -140,4 +211,4 @@ export default API;
 
 ## 📄 License
 
-For educational and personal development purposes.
+Developed for educational and personal development purposes.
